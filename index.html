@@ -70,7 +70,7 @@ function text(){
 const [,m,dd]=(d.data||'').split('-');
 const pr=d.prev?d.prev.split('-').reverse().join(' / '):'___ / ___ / ___';
 const B=t=>`\n\n🔵 *${t}*\n`;
-return `*RELATÓRIO OPERACIONAL*\nData: ${dd?dd+'/'+m:'__/__'} | Hora: ${d.hora||'__:__'}`
+return `*PRODUÇÃO VIC*\nData: ${dd?dd+'/'+m:'__/__'} | Hora: ${d.hora||'__:__'}`
 +B('Minério')+`Em pátio carregado: ${vg('mp')}\n• Para CDM1: ${vg('c1')}\n• Para CDM2: ${vg('c2')}\nDescarga programada: ${v('mdp')}\nDescarga realizada: ${v('mdr')}\nRitmo: ${v('rit')}`
 +B('Carvão')+`Em pátio carregado: ${vg('cp')}\nDescarga programada: ${v('cdp')}\nDescarga realizada: ${v('cdr')}`
 +B("GDE's Vazios")+`Inspecionados: ${v('gi')}\nAguardando inspeção: ${v('ga')}`
