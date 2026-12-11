@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gerador de Relatório Operacional</title>
+<meta name="claude:search" content="Formulário para montar o relatório operacional de pátio, com minério, carvão, vagões vazios, siderúrgico, plataformas e cargueiros. Mostra a prévia da mensagem e permite copiar ou enviar pelo WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9ecef;--card:#fff;--ink:#17212b;--mut:#566472;--line:#c5ced6;--bar:#173a5e;--sig:#f2b705;--msg:#dcf3d2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f161d;--card:#18232d;--ink:#e8eef3;--mut:#9dafbf;--line:#334453;--bar:#1d4a76;--msg:#124538;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f161d;--card:#18232d;--ink:#e8eef3;--mut:#9dafbf;--line:#334453;--bar:#1d4a76;--msg:#124538;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif}
+header{background:var(--bar);color:#fff;padding:18px 16px;border-bottom:6px solid var(--sig)}
+h1,h2{font-family:'Barlow Condensed',Barlow,sans-serif;margin:0}
+h1{font-size:30px;max-width:1100px;margin:auto}
+main{max-width:1132px;margin:auto;padding:16px;display:grid;gap:16px}
+@media(min-width:860px){main{grid-template-columns:1fr 420px;align-items:start}aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);max-height:calc(100vh - 32px);overflow:auto}}
+section{background:var(--card);border-left:5px solid var(--bar);padding:14px;margin-bottom:12px;border-radius:4px}
+h2{font-size:21px;margin-bottom:10px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+label{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;font-size:14px;color:var(--mut)}
+input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:9px;width:100%;min-width:0}
+:focus-visible{outline:3px solid var(--sig);outline-offset:1px}
+.wide{grid-column:1/-1}
+.cg{border-top:1px dashed var(--line);padding-top:10px;margin-bottom:10px}
+button{font:600 16px Barlow,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;padding:11px 14px;cursor:pointer}
+.p{background:var(--sig);border-color:var(--sig);color:#17212b}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.acts>*{flex:1}
+.wa{background:#1d7a46;border-color:#1d7a46;color:#fff;text-align:center;text-decoration:none;font-weight:600;border-radius:4px;padding:11px}
+#view{background:var(--msg);border-radius:10px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+</style>
+</head>
+<body>
+<header><h1>Relatório operacional</h1></header>
+<main>
+<div id="form"></div>
+<aside>
+<div id="view"></div>
+<div class="acts"><button class="p" id="copy">Copiar relatório</button><a class="wa" id="wa" target="_blank" rel="noopener">Enviar no WhatsApp</a></div>
+<div class="acts"><button id="clear">Limpar campos</button></div>
+<div id="msg" role="status"></div>
+</aside>
+</main>
+<script>
+const S=[
+['Data e hora',[['data','Data','date'],['hora','Hora','time']]],
+['Minério',[['mp','Em pátio carregado (vgs)'],['c1','Para CDM1 (vgs)'],['c2','Para CDM2 (vgs)'],['mdp','Descarga programada'],['mdr','Descarga realizada'],['rit','Ritmo']]],
+['Carvão',[['cp','Em pátio carregado (vgs)'],['cdp','Descarga programada'],['cdr','Descarga realizada']]],
+["GDE's vazios",[['gi','Inspecionados'],['ga','Aguardando inspeção']]],
+['Saída de minérios vazios (D)',[['sp','Programado'],['sr','Realizado']]],
+['Siderúrgico Usiminas',[['up','Programado'],['ur','Realizado'],['uj','Projeção']]],
+['Plataformas vazias',[['pu','Em carregamento na Usiminas'],['pv','No pátio de VIC'],['pc','Em circulação'],['prev','Previsão de chegada','date']]]];
+let d={},cargas=[{}],manual={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function now(){const n=new Date(),z=x=>String(x).padStart(2,'0');
+if(!manual.data)d.data=`${n.getFullYear()}-${z(n.getMonth()+1)}-${z(n.getDate())}`;
+if(!manual.hora)d.hora=`${z(n.getHours())}:${z(n.getMinutes())}`;
+['data','hora'].forEach(k=>{if($(k))$(k).value=d[k]||''})}
+function build(){
+let h=S.map(([t,f])=>`<section><h2>${t}</h2><div class="g">${f.map(([k,l,ty])=>`<label>${l}<input id="${k}" data-k="${k}" type="${ty||'text'}" value="${esc(d[k])}"></label>`).join('')}</div></section>`).join('');
+h+='<section><h2>Cargueiros</h2>'+cargas.map((c,i)=>`<div class="cg g">${[['n','Cargueiro (nome completo)'],['g','Grade'],['p','Previsão']].map(([k,l])=>`<label>${l}<input data-i="${i}" data-c="${k}" value="${esc(c[k])}"></label>`).join('')}<label class="wide">OBS<textarea rows="2" data-i="${i}" data-c="o">${esc(c.o)}</textarea></label>${cargas.length>1?`<button data-del="${i}">Remover cargueiro</button>`:''}</div>`).join('')+'<button id="add">Adicionar cargueiro</button></section>';
+$('form').innerHTML=h}
+const v=k=>(d[k]||'').trim()||'___';
+const vg=k=>v(k)+' vgs';
+function text(){
+const [,m,dd]=(d.data||'').split('-');
+const pr=d.prev?d.prev.split('-').reverse().join(' / '):'___ / ___ / ___';
+const B=t=>`\n\n🔵 *${t}*\n`;
+return `*RELATÓRIO OPERACIONAL*\nData: ${dd?dd+'/'+m:'__/__'} | Hora: ${d.hora||'__:__'}`
++B('Minério')+`Em pátio carregado: ${vg('mp')}\n• Para CDM1: ${vg('c1')}\n• Para CDM2: ${vg('c2')}\nDescarga programada: ${v('mdp')}\nDescarga realizada: ${v('mdr')}\nRitmo: ${v('rit')}`
++B('Carvão')+`Em pátio carregado: ${vg('cp')}\nDescarga programada: ${v('cdp')}\nDescarga realizada: ${v('cdr')}`
++B("GDE's Vazios")+`Inspecionados: ${v('gi')}\nAguardando inspeção: ${v('ga')}`
++B('Saída de Minérios Vazios (D)')+`Programado: ${v('sp')}\nRealizado: ${v('sr')}`
++B('Siderúrgico Usiminas')+`Programado: ${v('up')}\nRealizado: ${v('ur')}\nProjeção: ${v('uj')}`
++B('Plataformas Vazias')+`Em carregamento na Usiminas: ${v('pu')}\nNo pátio de VIC: ${v('pv')}\nEm circulação: ${v('pc')}\nPrevisão de chegada: ${pr}`
++B('Cargueiro(s)')+cargas.map(c=>`${(c.n||'').trim()||'CXXX'}\nGrade: ${c.g||'___'}\nPrevisão: ${c.p||'___'}\nOBS: ${c.o||'___'}`).join('\n\n')}
+function render(){const t=text();
+$('view').innerHTML=esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>');
+$('wa').href='https://api.whatsapp.com/send?text='+encodeURIComponent(t).replace(/%20/g,'+');
+}
+$('form').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;
+if(k){d[k]=t.value;if(k==='data'||k==='hora')manual[k]=!!t.value}else cargas[t.dataset.i][t.dataset.c]=t.value;
+render()});
+$('form').addEventListener('click',e=>{const t=e.target;
+if(t.id==='add')cargas.push({});else if(t.dataset.del)cargas.splice(+t.dataset.del,1);else return;
+build();render()});
+$('copy').onclick=async()=>{now();render();const t=text();let ok=true;
+try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}
+$('msg').textContent=ok?'Relatório copiado. É só colar no grupo.':'Não deu para copiar. Selecione o texto da prévia e copie.'};
+let armed;
+$('clear').onclick=e=>{const b=e.target;
+if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='Limpar campos'},3000);b.textContent='Clique de novo para limpar';return}
+clearTimeout(armed);armed=0;b.textContent='Limpar campos';d={};cargas=[{}];manual={};build();now();render()};
+build();now();render();
+setInterval(()=>{now();render()},20000);
+</script>
+</body>
+</html>
